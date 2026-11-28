@@ -190,16 +190,28 @@ ggplot(plot.df) +
 ```
 
 ```{r}
+#| label: plotRescueStats
+#| fig-width: 5
+#| fig-asp: 0.4
+#| 
 plot.df <- studyTypes.df |>
-  full_join(studyStats) |>
-  pivot_longer(cols = c(lines, files, size_kB),
+  full_join(studyStats,
+            by = join_by(studyID)) |>
+  rename('Line count' = lines, 'File count' = files, 'Rescue size (kB)'=size_kB) |>
+  pivot_longer(cols = c(`Line count`, `File count`, `Rescue size (kB)`),
                names_to = 'sizeType') |>
   filter(sourceType == "primary literature")
 
 ggplot(plot.df) +
-  geom_histogram(aes(x=value)) +
+  geom_histogram(aes(x=value), bins = 10) +
   facet_wrap(~sizeType, scale='free') +
-  labs(title = 'Scale of a data rescue')
+  labs(title = sprintf('Scale of a data rescue (n=%d)', 
+                       length(unique(plot.df$studyID))),
+       y = 'Number of rescues') +
+  theme_bw() +
+  theme(axis.title.x = element_blank())
+
+ggsave(filename = 'temp/scaleDataRescue.png')
 ```
 
 Overall, there are `r sum(studyStats$size_kB)` kB of data currently rescued across `r nrow(studyStats)` data rescues.
@@ -348,6 +360,10 @@ ggplot(plot.df |>
 ```
 
 ```{r}
+#| label: plotCommitRates
+#| fig-width: 5
+#| fig-asp: 1
+
 ggplot(fileGitTouches |>
          full_join(studyTypes.df,
                    by = join_by(studyID)) |>
@@ -359,5 +375,13 @@ ggplot(fileGitTouches |>
   geom_line(aes(x=firstCommit, y = startingRank), linetype = 3) +
   labs(x = "Date",
        y = 'Cumulative study count',
-       title = 'Data rescue study commits (any change)')
+       title = 'Data rescue commits (any change)',
+       subtitle = sprintf('%d students have been involved so far',
+                          length(unique(author.df$author_id)) - 1), 
+       color = 'Data type') +
+  theme_bw() +
+  theme(legend.position = 'inside',
+        legend.position.inside = c(0.2, 0.8),
+        axis.title.x = element_blank())
+ggsave(filename = 'temp/rescuesOverTime.png')
 ```
