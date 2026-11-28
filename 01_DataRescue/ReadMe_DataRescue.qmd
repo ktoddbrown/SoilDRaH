@@ -36,6 +36,12 @@ timelog:
       who: ktoddbrown
       start: 2027-08-1
       duration: P1H
+  - activity:
+      description: refine figures and reporting
+      who: ktoddbrown
+      start: 2027-11-28
+      duration: P3H
+      
 ---
 
 
@@ -102,7 +108,7 @@ readME.df <- tibble(filenames = list.files(path = '.',
   mutate(studyID = str_extract(filenames, '^\\w+(?=/)')) 
 
 readME.ls <- setNames(as.list(readME.df$filenames), readME.df$studyID)
-studyID_exclude <- c('CPEAT2025', 'FIA2024', 'NCSS2023', 'ISCN3_2015')
+studyID_exclude <- c('CPEAT2025', 'FIA2024', 'NCSS', 'ISCN3_2015', '_TemplateYYYY')
 
 allYAML <- lapply(readME.ls[setdiff(names(readME.ls), studyID_exclude)],
                   function(myfilename){
@@ -127,7 +133,7 @@ studyTypes.df <- readME.df |>
   unique() |>
   mutate(sourceType = 
            case_when(studyID == '_TemplateYYYY' ~ 'template',
-                     studyID %in% c('FIA2024', 'NCSS2023') ~ 'monitoring data',
+                     studyID %in% c('FIA2024', 'NCSS') ~ 'monitoring data',
                      studyID %in% c('CPEAT2025', "ISCN3_2015") ~ 'data repository',
                      .default = 'primary literature'
                      
@@ -362,7 +368,7 @@ ggplot(plot.df |>
 ```{r}
 #| label: plotCommitRates
 #| fig-width: 5
-#| fig-asp: 1
+#| fig-asp: 0.75
 
 ggplot(fileGitTouches |>
          full_join(studyTypes.df,
@@ -377,11 +383,12 @@ ggplot(fileGitTouches |>
        y = 'Cumulative study count',
        title = 'Data rescue commits (any change)',
        subtitle = sprintf('%d students have been involved so far',
-                          length(unique(author.df$author_id)) - 1), 
+                          length(unique(author.df$name.family)) - 1), #remove PI and repeats
        color = 'Data type') +
   theme_bw() +
   theme(legend.position = 'inside',
-        legend.position.inside = c(0.2, 0.8),
+        legend.position.inside = c(0.15, 0.75),
+        legend.text = element_text(size = 8),
         axis.title.x = element_blank())
 ggsave(filename = 'temp/rescuesOverTime.png')
 ```
