@@ -6,8 +6,8 @@ format:
 date: last-modified
 date-format: YYYY-MMMM
 bibliography:
-  - Smith2010_Methods.bib #contains the citations in the methods section
-  - Smith2010.bib #contains citation for the data source, generally a single citation of the primary paper
+  - Smith2010_Methods.bib
+  - Smith2010.bib
 authors: #author scheme from https://quarto.org/docs/journals/authors.html
   - id: JennavieveK
     name:
@@ -21,60 +21,70 @@ authors: #author scheme from https://quarto.org/docs/journals/authors.html
 affiliations:
   - id: uf
     name: University of Florida
-    department: Environmental Engineering Sciences
-    city: Gainesville
-    state: Florida
-    country: USA
-    address: "365 Weil Hall \nP.O. Box 116580"
-    postal-code: 32611
-    url: https://essie.ufl.edu/ees/
-  - id: uf
-    name: University of Florida
     city: Gainesville
     state: Florida
     country: USA
     postal-code: 32611
     url: https://www.ufl.edu/
-  - id: uf-mae
-    name: University of Florida
-    department: Mechanical and Aerospace Engineering
-    city: Gainesville
-    state: Florida
-    county: USA
-    address: "P.O Box 116250"
-    postal-code: 32611
-    url: https://mae.ufl.edu/
+
     
 timelog:
   #remove activites below and add activites for the data rescue. Include one activity for developing the data rescue plan, each data element (table, figures, methods, bibliography), readme write-up, and anything else related to the data rescue.
+
+  - activity:
+      description: developed rescue plan
+      who: JennavieveK
+      start: 2026-09-09
+      duration: PT60M
+      
     - activity:
-      description: revise based on feedback, see https://github.com/ktoddbrown/SoilDRaH/issues/306. Changes include revsion the check list for the data rescue plan, moving crosschecks over to R from bash, removing eval flags, and removing the semantic check.
-      who: ktoddbrown
-      start: 2026-10-13 T1430
-      duration: PT20M
+      description: csv and cross-check of figure3
+      who: JennavieveK
+      start: 2026-11-16
+      duration: PT70M
+      
   - activity:
-      description: revise based on feedback, see https://github.com/ktoddbrown/SoilDRaH/issues/262. Changes include more details in the commented guidence, additional table and figure examples.
-      who: ktoddbrown
-      start: 2026-06-18 T1430
-      duration: PT45M
-  - activity: 
-      description: add general UF affilation
-      who: ktoddbrown #github username
-      #when you started and ended, can be just a year or down to the minute
-      start: 2026-01-29 T1530
-      #start: YYYY-MM-DD THH:MM
-      #alternatively duration can be combined with a being/end
-      duration: PT05M
-  - activity: 
-      description: revised execute with only provided files
-      who: ktoddbrown 
-      start: 2025-01-22 T1400
-      duration: PT45M
+      description: csv and cross-check of figure4
+      who: JennavieveK
+      start: 2026-11-16
+      duration: PT60M
+  
   - activity:
-      description: Revise based on feedback
-      who: ktoddbrown 
-      start: 2025-11-21
-      duration: PT30M
+      description: csv and cross-check of figure5
+      who: JennavieveK
+      start: 2026-11-21
+      duration: PT70M
+      
+   - activity:
+      description: csv and cross-check of figure6
+      who: JennavieveK
+      start: 2026-11-21
+      duration: PT70M  
+      
+  - activity:
+      description: methods section and cross-checking
+      who: JennavieveK
+      start: 2026-11-24
+      duration: PT90M
+        
+  - activity:
+      description: coding figure 3
+      who: JennavieveK
+      start: 2026-11-25
+      duration: PT60M
+      
+  - activity:
+      description: coding figures 4-6
+      who: JennavieveK
+      start: 2026-11-29
+      duration: PT120M
+              
+  - activity:
+      description: csv and cross-check of figure2
+      who: JennavieveK
+      start: 2026-11-29
+      duration: PT70M
+
 version: 'vs20261013' #template version, remove before use
 ---
 
@@ -321,34 +331,51 @@ sprintf('<%s',setdiff(read_lines('temp/Smith2010_Figure3_SRS.csv'),
 ```
 ## Figure 4
 
-Figure 4 was modified ....
+Figure 4 was not modified.
 
 ```{r}
 #| label: figure4Check
 
 
-plot.df <- read_csv(file = figure4.file, #read in the specific file
-         skip = 1, #skip the first line with the caption
-         #read everything as a character, don't worry about formatting yet
+plot.df <- read_csv(file = figure4.file,
+         skip = 1,
          col_types = cols(.default = col_character())) |>
-  mutate(across(c(`Depth [cm]`, `Soil organic carbon density [g cm$-1$]`),
-                as.numeric)) #make things numbers
+  mutate(`UV-B Treatment` = factor(`UV-B Treatment`,
+                                   levels = c("No UV-B", "Ambient UV-B", "Elevated UV-B")),
+    across(c(`Precipitation frequency (days)`, `Decomposition rate (years$^{-1}$)`,
+             `SEM upper value`, `SEM lower value`),
+                as.numeric))
          
 ggplot(data = plot.df, 
-       mapping = aes(x = `Depth [cm]`, y = `Soil organic carbon density [g cm$-1$]`, color=Site)) +
+       mapping = aes(x = `Precipitation frequency (days)`, 
+                     y = `Decomposition rate (years$^{-1}$)`,
+                     color = `UV-B Treatment`,
+                     shape = `UV-B Treatment`,
+                     group = `UV-B Treatment`)) +
   geom_line() +
-  geom_point() +
-  #depth below surface is often plotted flipped and downward positive
-  scale_x_reverse() +
-  coord_flip() +
-  labs(caption = read_csv(file = table4.file, #read in that file again but...
-                           n_max = 1, #only read the first line
-                           col_names = 'caption', #call it the caption
-                           #read everything as a character
+  geom_point(size = 3) +
+  geom_errorbar(aes(ymin = `SEM lower value`,
+                    ymax = `SEM upper value`),
+                width = 0.8) +
+  scale_color_manual(values = c("grey60", "grey50", "black")) +
+  scale_shape_manual(values = c(1, 15, 17)) +
+  scale_x_continuous(breaks = c(4, 12, 24)) +
+  scale_y_continuous(limits = c(-0.05, 0.35), breaks = seq(0, 0.35, 0.05)) +
+  labs(y = ("Decomposition rate (year<sup>-1</sup>)"),
+       color = NULL, shape = NULL,
+       caption = read_csv(file = figure4.file,
+                           n_max = 1,
+                           col_names = 'caption',
                            col_types = cols(.default = col_character()),
-                           show_col_types = FALSE #do not return messages
-                           )$caption #and take it out of the table
-  )
+                           show_col_types = FALSE)$caption |>
+         stringr::str_wrap(width = 100)
+  ) +
+  theme_classic() +
+  theme(axis.title.y = ggtext::element_markdown(),
+        plot.caption = element_text(hjust = 0),
+        legend.position = "inside",
+        legend.position.inside = c(0.8, 0.85))
+
 ```
 
 Cross check for the figure above. 
@@ -373,33 +400,50 @@ sprintf('<%s',setdiff(read_lines('temp/Smith2010_Figure4_SRS.csv'),
 
 ## Figure 5
 
-Figure 5 was modified ....
+Figure 5 was modified by removing the tick marks between y-axis values. 
 
 ```{r}
 #| label: figure5Check
 
 
-plot.df <- read_csv(file = figure5.file, #read in the specific file
-         skip = 1, #skip the first line with the caption
-         #read everything as a character, don't worry about formatting yet
+plot.df <- read_csv(file = figure5.file,
+         skip = 1,
          col_types = cols(.default = col_character())) |>
-  mutate(across(c(`Depth [cm]`, `Soil organic carbon density [g cm$-1$]`),
-                as.numeric)) #make things numbers
+  mutate(`Precipitation frequency` = factor(`Precipitation frequency`,
+                                            levels = c("Low", "Intermediate", "High")),
+         `UV-B treatment` = factor(`UV-B treatment`,
+                                   levels = c("No UV-B", "Ambient UV-B", "Elevated UV-B")),
+    across(c(`Percent organic matter remaining`, `SEM high value`, `SEM low value`),
+                as.numeric))
          
 ggplot(data = plot.df, 
-       mapping = aes(x = `Depth [cm]`, y = `Soil organic carbon density [g cm$-1$]`, color=Site)) +
-  geom_line() +
-  geom_point() +
-  #depth below surface is often plotted flipped and downward positive
-  scale_x_reverse() +
-  coord_flip() +
-  labs(caption = read_csv(file = table5.file, #read in that file again but...
-                           n_max = 1, #only read the first line
-                           col_names = 'caption', #call it the caption
-                           #read everything as a character
+       mapping = aes(x = `Precipitation frequency`,
+                     y = `Percent organic matter remaining`,
+                     fill = `UV-B treatment`)) +
+  geom_col(position = position_dodge(0.9), width = 0.9, colour = "black") +
+  geom_errorbar(aes(ymin = `SEM low value`, ymax = `SEM high value`),
+                position = position_dodge(0.9), width = 0.3) +
+  geom_text(aes(y = `SEM high value` + 0.6, label = footnotes),
+            position = position_dodge(0.9), size = 3) +
+  facet_wrap(~ `graph label`, nrow = 1) +
+  scale_fill_manual(values = c("white", "grey80", "grey60")) +
+  scale_y_continuous(breaks = seq(75, 95, 5)) +
+  coord_cartesian(ylim = c(75,96)) +
+  labs(fille = NULL,
+       caption = read_csv(file = figure5.file,
+                           n_max = 1,
+                           col_names = 'caption',
                            col_types = cols(.default = col_character()),
-                           show_col_types = FALSE #do not return messages
-                           )$caption #and take it out of the table
+                           show_col_types = FALSE
+                           )$caption |>
+         stringr::str_wrap(width = 125)) +
+  theme_classic() +
+  theme(strip.background = element_blank(),
+        strip.text = element_text(hjust = 0, size = 12),
+        panel.border = element_rect(colour = "black", fill = NA),
+        plot.caption = element_text(hjust = 0),
+        legend.position = "inside",
+        legend.position.inside = c(0.93, 0.88)
   )
 ```
 
@@ -429,28 +473,49 @@ Figure 6 was modified ....
 ```{r}
 #| label: figure6Check
 
-
-plot.df <- read_csv(file = figure6.file, #read in the specific file
-         skip = 1, #skip the first line with the caption
-         #read everything as a character, don't worry about formatting yet
+plot.df <- read_csv(file = figure6.file,
+         skip = 1,
          col_types = cols(.default = col_character())) |>
-  mutate(across(c(`Depth [cm]`, `Soil organic carbon density [g cm$-1$]`),
-                as.numeric)) #make things numbers
+  mutate(`Precipitation frequency` = factor(`Precipitation frequency`,
+                                            levels = c("Low", "Intermediate", "High")),
+         `UV-B Treatment` = factor(`UV-B Treatment`,
+                                   levels = c("No UV-B", "Ambient UV-B", "Elevated UV-B")),
+    across(c(`Percent nitrogen remaining`, `SEM high value`, `SEM low value`),
+                as.numeric))
          
 ggplot(data = plot.df, 
-       mapping = aes(x = `Depth [cm]`, y = `Soil organic carbon density [g cm$-1$]`, color=Site)) +
-  geom_line() +
-  geom_point() +
-  #depth below surface is often plotted flipped and downward positive
-  scale_x_reverse() +
-  coord_flip() +
-  labs(caption = read_csv(file = table6.file, #read in that file again but...
-                           n_max = 1, #only read the first line
-                           col_names = 'caption', #call it the caption
-                           #read everything as a character
+       mapping = aes(x = `Precipitation frequency`,
+                     y = `Percent nitrogen remaining`,
+                     fill = `UV-B Treatment`)) +
+  geom_col(position = position_dodge(0.9), width = 0.9, colour = "black") +
+  geom_errorbar(aes(ymin = `SEM low value`, ymax = `SEM high value`),
+                position = position_dodge(0.9), width = 0.3) +
+  geom_text(aes(y = `SEM high value` + 2, label = gsub(", ", ",",footnotes)),
+            position = position_dodge(0.9), size = 3) +
+  facet_wrap(~ `graph label`, nrow = 1) +
+  scale_fill_manual(values = c("white", "grey80", "grey60")) +
+  scale_y_continuous(breaks = seq(80, 140, 20)) +
+  coord_cartesian(ylim = c(80,150)) +
+  labs(fille = NULL,
+       caption = read_csv(file = figure6.file,
+                           n_max = 1,
+                           col_names = 'caption',
                            col_types = cols(.default = col_character()),
-                           show_col_types = FALSE #do not return messages
-                           )$caption #and take it out of the table
+                           show_col_types = FALSE
+                           )$caption |>
+         stringr::str_wrap(width = 125)) +
+  theme_classic() +
+  theme(strip.background = element_blank(),
+        strip.text = element_text(hjust = 0, size = 12),
+        panel.border = element_rect(colour = "black", fill = NA),
+        plot.caption = element_text(hjust = 0),
+        legend.position = "inside",
+        legend.position.inside = c(0.10, 0.8),
+        legend.key.size = unit(0.4, "cm"),
+        legend.text = element_text(size = 8),
+        legend.spacing.y = unit(0, "cm"),
+        legend.margin = margin(2, 2, 2, 2),
+        legend.background = element_blank()
   )
 ```
 
@@ -548,30 +613,22 @@ data.lvl0.ls <- list(
   #Read in the results as tables or figure transcriptions. This includes
   #...the caption as well as the tables themselves
   data = list(
-    TableN = list(
-      #Read the caption as a text string. Captions are the first cell on 
-      #...the first row.
-      caption = read_csv(file = tableN.file,
+    Figure3 = list(
+      caption = read_csv(file = figure3.file,
                          col_types = cols(.default = col_character()),
                          n_max = 1, col_names = FALSE)$X1[1],
-      #Read in all the data, skipping the first row with the caption and read
-      #...in the table as character. This element is a tibble (data.frame).
-      primary = read_csv(file = tableN.file,
+      primary = read_csv(file = figure3.file,
                          col_types = cols(.default = col_character()),
                          skip = 1)
-    ), #End 'Table1' element
-    FigureM = list(
-      #Read the caption as a text string. Captions are the first cell on 
-      #...the first row.
-      caption = read_csv(file = figureM.file,
+    ), #End 'figure3' element
+    Figure4 = list(
+      caption = read_csv(file = figure4.file,
                          col_types = cols(.default = col_character()),
                          n_max = 1, col_names = FALSE)$X1[1],
-      #Read in all the data, skipping the first row with the caption and read
-      #...in the table as character. This element is a tibble (data.frame).
-      primary = read_csv(file = figureM.file,
+      primary = read_csv(file = figure4.file,
                          col_types = cols(.default = col_character()),
                          skip = 1)
-    ) #End 'Table1' element
+    )
     #Repeat for all tables and figures...
    ) #end 'data' element
 )
