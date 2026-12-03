@@ -85,12 +85,14 @@ readTriadoCorbala2015 <- function(dataDir,
   
   study.df <- tibble::tribble(
     ~of_variable, ~is_type, ~with_entry, ~from_source,
+    'doi', 'value', data.lvl0.ls$citation$primary[1]$doi, 'Primary citation',
     'island', 'value', 'Maui', paste('Method ln5:', paste(data.lvl0.ls$method[5], collapse = ' ')),
     'land_use', 'description', 'commercial sugar cane plantation', paste('Method ln5:', paste(data.lvl0.ls$method[5], collapse = ' ')),
     'geolocation', 'latitude', as.character(20 + 54/60), paste('Method ln5:', paste(data.lvl0.ls$method[5], collapse = ' ')),
     'geolocation', 'longitude', as.character(156 + 1/26), paste('Method ln5:', paste(data.lvl0.ls$method[5], collapse = ' ')),
     'geolocation', 'precision', as.character(1/60), paste('Method ln5:', paste(data.lvl0.ls$method[5], collapse = ' ')),
-    'bulk_density_stock', 'method', 'inferred', paste('Method ln26,35:', paste(data.lvl0.ls$method[c(26,35)], collapse = ' ')),
+    'geolocation', 'unit', 'decimal degree', 'Calculated from provided lat/long.',
+    'bulk_density_stock', 'method', 'measured from core with bulk density type inferred', paste('Method ln26,35:', paste(data.lvl0.ls$method[c(26,35)], collapse = ' ')),
     'carbon_total', 'method', 'dry combustion with CN analyzer', paste('Method ln31:', paste(data.lvl0.ls$method[31], collapse = ' ')),
     'carbon_inorganic', 'method', 'HCL acidification', paste('Method ln32:', paste(data.lvl0.ls$method[32], collapse = ' ')),
     'growth_stage', 'control_vocabulary', 'tillering;grand growth;maturnity', paste('Method ln30:', paste(data.lvl0.ls$method[30], collapse = ' '))
@@ -155,6 +157,11 @@ readTriadoCorbala2015 <- function(dataDir,
     dplyr::select(soil_id = Soil, `Soil Depth (cm)`, 
                   `TC (kg*m^-2)`, `BD a (g*cm^-3)`) |>
     dplyr::mutate(row_id = paste0('T2 R', 1:n()),
+                  #below is probably too clever but this is what it does...
+                  #take the soil depth that is pattered \\d-\\d and split it on the -
+                  #then pass this to a function that casts it as a numerical value
+                  #and takes the mean, before stripping it out of the list and casting it
+                  # back to a character so we can pivot things.
                   layer_id = lapply(stringr::str_split(`Soil Depth (cm)`, 
                                                        pattern = '\\-'),
                                     function(xx)mean(as.numeric(xx))) |> 
@@ -163,19 +170,19 @@ readTriadoCorbala2015 <- function(dataDir,
                         names_to = 'column_name',
                         values_to = 'value_str') |>
     dplyr::mutate(unit = stringr::str_extract(column_name,  '(?<=\\().*(?=\\))'),
-                  lower = stringr::str_extract(value_str,  '(?<=\\-)\\d*'),
-                  upper = stringr::str_extract(value_str,  '\\d*(?=\\-)'),
+                  bottom = stringr::str_extract(value_str,  '(?<=\\-)\\d*'),
+                  top = stringr::str_extract(value_str,  '\\d*(?=\\-)'),
                   value = dplyr::if_else(
                     stringr::str_detect(value_str, pattern = '\\-'), 
                     NA_character_, 
                     stringr::str_extract(value_str, '^\\d+\\.?\\d*')),
                   of_variable = dplyr::case_when(
-                    column_name == 'Soil Depth (cm)' ~ 'layer',
+                    column_name == 'Soil Depth (cm)' ~ 'depth',
                     column_name == 'TC (kg*m^-2)' ~ 'carbon_total',
                     column_name == 'BD a (g*cm^-3)' ~ 'bulk_density_stock',
                     .default = 'unknown')) |>
-    dplyr::select(soil_id, layer_id, of_variable, value, lower, upper, unit) |>
-    tidyr::pivot_longer(cols = c(value, lower, upper, unit),
+    dplyr::select(soil_id, layer_id, of_variable, value, bottom, top, unit) |>
+    tidyr::pivot_longer(cols = c(value, bottom, top, unit),
                         names_to = 'is_type', values_to = 'with_entry',
                         values_drop_na = TRUE) |>
     dplyr::mutate(from_source = 'Table 2',
@@ -194,4 +201,6 @@ readTriadoCorbala2015 <- function(dataDir,
   if(dataLevel == 'level1'){
     return(data.lvl1.ls)
   }
+  
+  stop('bad data level given')
 }

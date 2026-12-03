@@ -74,6 +74,11 @@ timelog:
         who: ktoddbrown
         start: 2026-11-20
         duration: PT1H
+    - activity:
+        description: finish level 1 transformation
+        who: ktoddbrown
+        start: 2026-12-3
+        duration: PT1H
 ---
 
 ```{r}
@@ -616,25 +621,10 @@ Broad classes of information that we are looking for include:
 - Soil carbon stock: Total, inorganic, and organic soil carbon stocks are reported Figure 1 and Figure 2. Bulk density is in Table 2.
 - Soil type: The samples were determined to be either Pulehi series-cobbly silt loam or Molokai series-silty clay loam. This was found in the Materials and Methods section, subsection Study Area.
 - Land use:  The land use of the samples is found in the subsection 2.1 Study Area, which is a commercial sugarcane plantation. Both of the soil plots were planted in 2011 and harvested in 2013.
-- observation time: We have planting and harvest date however, sampling is reported based on growth stage
-
+- Observation time: We have planting and harvest date however, sampling is reported based on growth stage
 
 Information from the methods and other sections are pulled into tables with line by line source citations.
 This information can be values, units, methods, or other useful notes and is manually extracted from the transcriptions loaded into the level 0 data above.
-
-The final format of the data frame here will include the following 
-
-  + grouping ids
-  + `of_variable`
-  + `is_type`
-  + `with_entry`
-  + `from_source`
-
-The `of_variable` being used here are:
-
- + citation
- 
- <!--- include other variables being used, this should match vocabulary in the SoilDRaHVocabulary resources --->
 
 ```{r}
 #| label: createLvl1
@@ -643,18 +633,24 @@ The `of_variable` being used here are:
 #Create a table for the data in the method-section that is not directly 
 #...associated with any table. Often this is study level information.
 
+data.lvl0.ls <- readTriadoCorbala2015(dataDir = '.',
+                                         dataLevel = 'level0')
+
 study.df <- tribble(~of_variable, ~is_type, ~with_entry, ~from_source,
                      #island
                      #land use
                      #?lat long? with reported precision
                      #units for depth, carbon stocks
                      #methods for soil collection
+                    
+                    'doi', 'value', data.lvl0.ls$citation$primary[1]$doi, 'Primary citation',
                    'island', 'value', 'Maui', paste('Method ln5:', paste(data.lvl0.ls$method[5], collapse = ' ')),
                    'land_use', 'description', 'commercial sugar cane plantation', paste('Method ln5:', paste(data.lvl0.ls$method[5], collapse = ' ')),
                    'geolocation', 'latitude', as.character(20 + 54/60), paste('Method ln5:', paste(data.lvl0.ls$method[5], collapse = ' ')),
                    'geolocation', 'longitude', as.character(156 + 1/26), paste('Method ln5:', paste(data.lvl0.ls$method[5], collapse = ' ')),
                    'geolocation', 'precision', as.character(1/60), paste('Method ln5:', paste(data.lvl0.ls$method[5], collapse = ' ')),
-                   'bulk_density_stock', 'method', 'inferred', paste('Method ln26,35:', paste(data.lvl0.ls$method[c(26,35)], collapse = ' ')),
+                   'geolocation', 'unit', 'decimal degree', 'Calculated from provided lat/long.',
+                   'bulk_density_stock', 'method', 'measured from core with bulk density type inferred', paste('Method ln26,35:', paste(data.lvl0.ls$method[c(26,35)], collapse = ' ')),
                    'carbon_total', 'method', 'dry combustion with CN analyzer', paste('Method ln31:', paste(data.lvl0.ls$method[31], collapse = ' ')),
                    'carbon_inorganic', 'method', 'HCL acidification', paste('Method ln32:', paste(data.lvl0.ls$method[32], collapse = ' ')),
                    'growth_stage', 'control_vocabulary', 'tillering;grand growth;maturnity', paste('Method ln30:', paste(data.lvl0.ls$method[30], collapse = ' '))
@@ -717,6 +713,11 @@ layer.df <- data.lvl0.ls$data$table2$primary |>
   select(soil_id = Soil, `Soil Depth (cm)`, 
          `TC (kg*m^-2)`, `BD a (g*cm^-3)`) |>
   mutate(row_id = paste0('T2 R', 1:n()),
+         #below is probably too clever but this is what it does...
+         #take the soil depth that is pattered \\d-\\d and split it on the -
+         #then pass this to a function that casts it as a numerical value
+         #and takes the mean, before stripping it out of the list and casting it
+         # back to a character so we can pivot things.
          layer_id = lapply(str_split(`Soil Depth (cm)`, pattern = '\\-'),
                           function(xx)mean(as.numeric(xx))) |> 
            unlist() |> as.character()) |>
@@ -724,18 +725,18 @@ layer.df <- data.lvl0.ls$data$table2$primary |>
                names_to = 'column_name',
                values_to = 'value_str') |>
   mutate(unit = str_extract(column_name,  '(?<=\\().*(?=\\))'),
-         lower = str_extract(value_str,  '(?<=\\-)\\d*'),
-         upper = str_extract(value_str,  '\\d*(?=\\-)'),
+         bottom = str_extract(value_str,  '(?<=\\-)\\d*'),
+         top = str_extract(value_str,  '\\d*(?=\\-)'),
          value = if_else(str_detect(value_str, pattern = '\\-'), 
                          NA_character_, 
                          str_extract(value_str, '^\\d+\\.?\\d*')),
          of_variable = case_when(
-           column_name == 'Soil Depth (cm)' ~ 'layer',
+           column_name == 'Soil Depth (cm)' ~ 'depth',
            column_name == 'TC (kg*m^-2)' ~ 'carbon_total',
            column_name == 'BD a (g*cm^-3)' ~ 'bulk_density_stock',
            .default = 'unknown')) |>
-  select(soil_id, layer_id, of_variable, value, lower, upper, unit) |>
-  pivot_longer(cols = c(value, lower, upper, unit),
+  select(soil_id, layer_id, of_variable, value, bottom, top, unit) |>
+  pivot_longer(cols = c(value, bottom, top, unit),
                names_to = 'is_type', values_to = 'with_entry',
                values_drop_na = TRUE) |>
   mutate(from_source = 'Table 2',
@@ -796,9 +797,13 @@ data.semantics <- datafunction.lvl1.ls$study |>
 
 stacked.df <- curation.semantics |>
   bind_rows(data.semantics) |>
-  unique()
+  unique() |>
+  arrange(of_variable, is_type)
 
-if(nrow(stacked.df) != nrow(data.semantics)){
+#do not run this line unless you KNOW you want to replace the file
+#write_csv(stacked.df, curation_canidate_semantics.file)
+
+if(nrow(stacked.df) != nrow(curation.semantics)){
   stop('Deal with new vocabulary')
 }
 ```
