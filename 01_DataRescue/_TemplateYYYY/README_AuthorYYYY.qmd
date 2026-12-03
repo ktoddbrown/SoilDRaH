@@ -438,20 +438,6 @@ Broad classes of information that we are looking for include:
 Information from the methods and other sections are pulled into tables with line by line source citations.
 This information can be values, units, methods, or other useful notes and is manually extracted from the transcriptions loaded into the level 0 data above.
 
-The final format of the data frame here will include the following 
-
-  + grouping ids
-  + `of_variable`
-  + `is_type`
-  + `with_entry`
-  + `from_source`
-
-The `of_variable` being used here are:
-
- + citation
- 
- <!--- include other variables being used, this should match vocabulary in the SoilDRaHVocabulary resources --->
-
 ```{r}
 #| label: createLvl1
 #| eval: false
@@ -534,7 +520,7 @@ if(file.exists(readsource.file)){
   datafunction.lvl1.ls <- readAuthorYYYY(dataDir = '.',
                                          dataLevel = 'level1')
   
-  if(isTRUE(all.equal(datafunction.lvl0.ls, data.lvl0.ls))){
+  if(isTRUE(all.equal(datafunction.lvl1.ls, data.lvl1.ls))){
     print('Read function output matches ReadMe code for level 1.')
   }else{
     print('There is a mismatch in the level 1 data objects between the code here and the read function.')
@@ -543,6 +529,37 @@ if(file.exists(readsource.file)){
   print('The read function does not exist.')
 }
 
+```
+
+## Check semantics
+
+```{r}
+#| eval: false
+
+#semantic files for level 1
+curation.semantics <- read_csv(curation_canidate_semantics.file,
+                            show_col_types = FALSE)
+
+data.semantics <- datafunction.lvl1.ls$study |>
+  select(of_variable, is_type) |>
+  bind_rows(datafunction.lvl1.ls$soil |>
+              select(of_variable, is_type)) |>
+  bind_rows(datafunction.lvl1.ls$layer |>
+              select(of_variable, is_type)) |>
+  unique() |>
+  mutate(study_id = 'AuthorYYYY')
+
+stacked.df <- curation.semantics |>
+  bind_rows(data.semantics) |>
+  unique() |>
+  arrange(of_variable, is_type)
+
+#do not run this line unless you KNOW you want to replace the file
+#write_csv(stacked.df, curation_canidate_semantics.file)
+
+if(nrow(stacked.df) != nrow(curation.semantics)){
+  stop('Deal with new vocabulary')
+}
 ```
 
 
