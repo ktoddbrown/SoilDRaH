@@ -82,7 +82,7 @@ timelog:
   - activity:
       description: csv and cross-check of figure2
       who: JennavieveK
-      start: 2026-11-29
+      start: 2026-12-12
       duration: PT70M
 
 version: 'vs20261013' #template version, remove before use
@@ -139,9 +139,6 @@ They use this data to look at ...
 ## Tables and figures
 
 <!--- Write a brief discription of all the tables and figures in this source. This should include full variable names when possible. It is perfectly fine to restate the captions here or copy other text that feels complete. Please keep this to a single sentence for each table/figure.--->
-
-- Table 
-  1) Describe the data in the first table.
 
 - Figure 
   1)  Describe the data in the first figure
@@ -223,12 +220,11 @@ Figure 2 was modified ....
 #| label: figure2Check
 
 
-plot.df <- read_csv(file = figure2.file, #read in the specific file
-         skip = 1, #skip the first line with the caption
-         #read everything as a character, don't worry about formatting yet
+plot.df <- read_csv(file = figure2.file,
+         skip = 1,
          col_types = cols(.default = col_character())) |>
-  mutate(across(c(`Depth [cm]`, `Soil organic carbon density [g cm$-1$]`),
-                as.numeric)) #make things numbers
+  mutate(across(c(`Time (days)`, `Percent water holding capacity`),
+                as.numeric))
          
 ggplot(data = plot.df, 
        mapping = aes(x = `Depth [cm]`, y = `Soil organic carbon density [g cm$-1$]`, color=Site)) +
