@@ -1,0 +1,11 @@
+"Fig. 4 Constants of decomposition or decay rates (years$^{-1}$) observed within the control soil treatment during the litter decomposition experiment. Decomposition rates were calculated from parameter estimates made by the interaction model. Error bars, ± SEM.",,,,
+Precipitation frequency (days),Decomposition rate (years$^{-1}$),UV-B Treatment,SEM upper value,SEM lower value
+4,0.301,No UV-B,0.319,0.282
+4,0.271,Ambient UV-B,0.288,0.253
+4,0.260,Elevated UV-B,0.279,0.242
+12,0.160,No UV-B,0.178,0.139
+12,0.171,Ambient UV-B,0.192,0.15
+12,0.180,Elevated UV-B,0.202,0.16
+24,0.020,No UV-B,0.039,0.004
+24,0.070,Ambient UV-B,0.089,0.053
+24,0.101,Elevated UV-B,0.119,0.083

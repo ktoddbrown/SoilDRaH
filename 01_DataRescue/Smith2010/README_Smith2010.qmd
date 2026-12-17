@@ -1,0 +1,948 @@
+---
+title: "Data Rescue: Smith 2010"
+format:
+  html:
+    toc: true
+date: last-modified
+date-format: YYYY-MMMM
+bibliography:
+  - Smith2010_Methods.bib
+  - Smith2010.bib
+authors: #author scheme from https://quarto.org/docs/journals/authors.html
+  - id: JennavieveK
+    name:
+      given: Jennavieve
+      family: Keefer
+    affiliation:
+      - ref: uf
+    role:
+      - transcription: lead
+  - id: SavaScott
+    name:
+      given: Savannah
+      family: Scott
+    affiliation:
+      - ref: uf
+    role:
+      - transcription: secondary
+      
+affiliations:
+  - id: uf
+    name: University of Florida
+    city: Gainesville
+    state: Florida
+    country: USA
+    postal-code: 32611
+    url: https://www.ufl.edu/
+
+timelog:
+
+  - activity:
+      description: developed rescue plan
+      who: JennavieveK
+      start: 2026-09-09
+      duration: PT60M
+
+  - activity:
+      description: csv and cross-check of figure3
+      who: JennavieveK
+      start: 2026-11-16
+      duration: PT70M
+
+  - activity:
+      description: csv and cross-check of figure4
+      who: JennavieveK
+      start: 2026-11-16
+      duration: PT60M
+
+  - activity:
+      description: csv and cross-check of figure5
+      who: JennavieveK
+      start: 2026-11-21
+      duration: PT70M
+
+  - activity:
+      description: csv and cross-check of figure6
+      who: JennavieveK
+      start: 2026-11-21
+      duration: PT70M
+
+  - activity:
+      description: methods section and cross-checking
+      who: JennavieveK
+      start: 2026-11-24
+      duration: PT90M
+
+  - activity:
+      description: coding figure 3
+      who: JennavieveK
+      start: 2026-11-25
+      duration: PT60M
+
+  - activity:
+      description: coding figures 4, 5, and 6
+      who: JennavieveK
+      start: 2026-11-29
+      duration: PT120M
+
+  - activity:
+      description: csv and cross-check of figure2
+      who: JennavieveK
+      start: 2026-12-12
+      duration: PT70M
+
+  - activity:
+      description: coding of figure 2 and filling in data summary/fit for purpose
+      who: JennavieveK
+      start: 2026-12-17
+      duration: PT70M
+      
+version: 'vs20261013' #template version, remove before use
+---
+
+
+affiliations:
+  - id: uf
+    name: University of Florida
+    city: Gainesville
+    state: Florida
+    country: USA
+    postal-code: 32611
+    url: https://www.ufl.edu/
+    
+timelog:
+
+  - activity:
+      description: developed rescue plan
+      who: JennavieveK
+      start: 2026-09-09
+      duration: PT60M
+
+  - activity:
+      description: adding in figure2
+      who: SavaScott
+      start: 2026-09-04
+      duration: PT65M
+
+  - activity:
+      description: csv and cross-check of figure3
+      who: JennavieveK
+      start: 2026-11-16
+      duration: PT70M
+
+  - activity:
+      description: csv and cross-check of figure4
+      who: JennavieveK
+      start: 2026-11-16
+      duration: PT60M
+
+  - activity:
+      description: csv and cross-check of figure5
+      who: JennavieveK
+      start: 2026-11-21
+      duration: PT70M
+
+  - activity:
+      description: csv and cross-check of figure6
+      who: JennavieveK
+      start: 2026-11-21
+      duration: PT70M  
+
+  - activity:
+      description: methods section and cross-checking
+      who: JennavieveK
+      start: 2026-11-24
+      duration: PT90M
+
+  - activity:
+      description: coding figure 3
+      who: JennavieveK
+      start: 2026-11-25
+      duration: PT60M
+      
+ - activity:
+      description: coding figures 4, 5, and 6
+      who: JennavieveK
+      start: 2026-11-29
+      duration: PT120M
+    
+ - activity:
+      description: csv and cross-check of figure2
+      who: JennavieveK
+      start: 2026-12-12
+      duration: PT70M
+
+  - activity:
+      description: coding of figure 2, filling in data summary/fit for purpose, and lvl0
+      who: JennavieveK
+      start: 2026-12-17
+      duration: PT90M
+      
+version: 'vs20261013' #template version, remove before use
+---
+
+
+```{r}
+#| label: setup
+#| include: true
+#| warning: false
+#| message: false
+
+
+library(tidyverse) # data processing
+library(kableExtra) # pretty tables
+library(bibtex) # reading in BibTex files to R
+
+# data files for level 0
+methods.file <- "Smith2010_Methods.md"
+figure2.file <- 'Smith2010_Figure2.csv'
+figure3.file <- 'Smith2010_Figure3.csv'
+figure4.file <- 'Smith2010_Figure4.csv'
+figure5.file <- 'Smith2010_Figure5.csv'
+figure6.file <- 'Smith2010_Figure6.csv'
+
+# Bibliography files
+primaryCitation.file <- 'Smith2010.bib'
+methodsCitation.file <- 'Smith2010_Methods.bib'
+
+# read function; you will need to create this function after you have your data
+#... rescue reviewed and before you finish your data harmonization.
+readsource.file <- '../../02_DataHarmonization/readSmith2010.R'
+if(file.exists(readsource.file)){
+  source(readsource.file)
+}
+
+#semantic files for level 1
+curation_canidate_semantics.file <- '../../03_DataCuration/CURATION_PROJECT/vocabulary_draft.csv'
+
+```
+
+
+# Data Summary
+
+> SMITH, W.K., GAO, W., STELTZER, H., WALLENSTEIN, M.D. and TREE, R. (2010), Moisture availability influences the effect of ultraviolet-B radiation on leaf litter decomposition. Global Change Biology, 16: 484-495. https://doi.org/10.1111/j.1365-2486.2009.01973.x 
+
+For the discussion of this data rescue see the Github issue: https://github.com/ktoddbrown/SoilDRaH/issues/311.
+
+<!--- After you read through the paper write a brief summary of what the study
+measured and what the data was used for in. This should be <250 words.--->
+
+Smith2010 primarily measures leaf litter decomposition of aspen (*Populus tremuloides*) in a controlled experiment that crossed three UV-B radiation doses (0, 7.4, and 11.2 kJ m^-2^ day^-1^) with three simulated precipitation frequencies (water added every 4, 12, or 24 days).
+Microbial activity was suppressed in some treatments to separate abiotic decomposition (photodegradation) from biotic (microbial) decomposition.
+The study also tracked litter moisture as percent water holding capacity over time under each precipitation treatment (Figure 2).
+
+They use this data to look at whether the effect of UV-B on litter decay depends on moisture availability.
+
+## Tables and figures
+
+- Table
+  1) Table 1 is the strength of evidence and parameter estimates for competing models of litter decomposition.
+  2) Table 2 is the percent organic matter remaining 2-way ANOVA results for control and reduced-microbial soil determine at the final collection period.
+  3) Table 3 is percent nitrogen remaining 2-way ANOVA results for control and reduced-microbial soil determine at the final colleciton period
+
+- Figures 
+  1) Figure 1 measures solar exposure
+  2) Figure 2 measures the percent water holding capacity of a simulated precipitation treatment during the litter decomposition experiment.
+  3) Figure 3 measures the soil microbial biomass as a function of precipitation frequency observed over the course of the litter decomposition experiment.
+  4) Figure 4 measures the constants of decomposition or decay rates observed within the control soil treatment during the litter decomposition experiment.
+  5) Figure 5 (a) measures percent organic matter remaining for the control soil treatment, (b) measures percent organic matter remaining for the reduced-microbial soil treatment. 
+  6) Figure 6 measures (a) litter percent nitrogen remaining observed at the final sample collection period for the control soil treatment, (b) litter percent nitrogen remaining for the reduced-microbial soil treatment.
+
+## Fit for purpose: DeAD
+
+This data is identified as a data source for DeAD.
+The purpose of this PROJECT is is to develop better litter decay models for dryland ecosystems.
+
+  - Location: Leaf litter, soil, and soil biota were collected in a forest of deciduous broadleaf P. tremuloides Michx. (quaking aspen) in the San Juan National forest (CO, USA, 40.58°N, 105.15°W; ∼2700 m elevation).
+
+  - Duration: Initiated in Spring of 2007, lasting 192 days.
+
+  - Mass loss: Identified in the Modeling and statistical analysis section of Methods.
+
+  - Solar exposure: Glasshouse treatments included control (No UV-B radiation, 0 kJ m−2 day−1), ambient (7.4±0.4 kJ m−2 day−1), and elevated (∼15% ozone reduction or 11.2±0.6 kJ m−2 day−1) UV-B exposure (Fig. 1b). Following the initial measurement, UV-B energy was measured daily at 0900 h with a UVX digital radiometer (UVP Inc., San Gabriel, CA, USA) which was calibrated using the Stellarnet spectrometer. 
+  
+  - Litter species: Aspen (*Populus tremuloides*) leaf litter
+  
+  - Litter chemical composition including lignin content and C:N ratio: Initial concentrations of carbon (49.0±0.2%), nitrogen (0.69±0.03%), cellulose (21.0±1.1%), and lignin (15.0±1.0%).
+  
+  - Microclimate relative humidity: 20% relative humidity
+  
+  - Litter bag materials and method including litter bag area and mesh size: Four open-top litter bags (10 cm × 10 cm, 1 mm stainless-steel mesh), were filled with 3g air-dried leaf litter, which included leaf petioles, and placed within each soil microcosm resulting in a total of 288 open-top litter bags (four open-top litter bags × 96 microcosms).
+The open-top litter bag design was utilized to prevent filtering of UV-B radiation that may have occurred with the use of a traditional litter bag.
+In addition, the litter sample (3g) and the total surface area of the litter bag (100 cm^2) were selected as representative of a natural litter layer with an approximate depth of 2 cm, where only the surface litter receives full solar radiation. 
+  
+  - Treatments including rain out shelters or canopy shading or filters: Twenty-four containers were assigned to each of the three precipitation treatments (low, intermediate, and high).
+Within each of the precipitation treatments, soil microcosms were further partitioned into three UV-B treatments (no UV-B, ambient UV-B, and elevated UV-B) and two soil treatments (reduced-microbial and control) resulting in a three-way factorial design with four replicates of each treatment.
+UV-B exposure was regulated using artificial irradiance, supplied by fluorescent UV-B lamps (UVB-313EL, Q-Panel Lab Products, Cleveland, OH, USA).
+Because these lamps emitted a radiation spike at 254 nm, a very biologically damaging UV-C wavelength, lamps were wrapped with pre-solarized cellulose acetate film (0.07 mm) to remove all UV-C radiation. Additionally, cellulose acetate film was replaced weekly to maintain acceptable limits of light transmission. 
+
+  - Land management: The experiment was conducted within a glasshouse, where air within was recycled through fan-driven filters to supply continuous introduction of outside air without associated contaminants. 
+The precipitation regime is outlined in the Precipitation simulation section of the Methods section.
+
+
+## Files
+
+<!--- Include a brief explaination to all the files in the folder--->
+
+These files are in the Smith2010 data rescue.
+
+- [Readme](README_Smith2010.qmd)
+  + This is the primary file that documents the transcriptions and decision made during data rescue.
+- [Smith2010.bib](Smith2010.bib)
+  + citation for article transcribed
+- [Smith2010_Methods.bib](Smith2010_Methods.bib)
+  + citations for the methods section of the article
+- [Smith2010_Methods.md](Smith2010_Methods.md)
+  + methods transcribed from primary article
+- [Smith2010_Figure2.csv](Smith2010_Figure2.csv)
+  + figure 2 from primary article with water holding capacity of the soil
+- [Smith2010_Figure3.csv](Smith2010_Figure3.csv)
+  + figure 3 from primary article with soil microbial biomass
+- [Smith2010_Figure4.csv](Smith2010_Figure4.csv)
+  + figure 4 from primary article with decomposition rate
+- [Smith2010_Figure5.csv](Smith2010_Figure5.csv)
+  + figure 5 from primary article with percent organic matter remaining
+- [Smith2010_Figure6.csv](Smith2010_Figure6.csv)
+  + figure 6 from primary article with litter percent nitrogen remaining
+- [temp/](temp/)
+    + scratch folder that will not be archived on GitHub, it should include local copies of the data resource (likely a PDF article) and any spreadsheets or other tools you used for the transcriptions.
+
+# Data Rescue working notes 
+
+## Data Rescue Plan
+
++ Lead
+  - [x] Claim the article! Let everyone know what you are doing by creating a Data Rescue Issue on the main repository: 
+  - [x] Read the article or data resource and the discription of the target project
+  - [x] Create a fresh fork of the primary repository https://github.com/ktoddbrown/SoilDRaH/tree/main, it might be useful to rename it 'SoilDRaH_YI' where 'YI' are Your Initials.
+  - [x] Create a new branch for this data rescue, it is good practice to name it the study ID here, Smith2010 where 'Author' is the last name of the first author and YYYY is the four digit year of publication.
+  - [x] Create a copy of this template folder and rename it to Smith2010
+  - [ ] Identify data elements (tables and figures) that you plan to transcribe for what curation project and why. Fill out Data summary section (except for the Files), the Data Rescue Plan (here!).
+  - [x] Update the author section of the yml to reflect who is working on the rescue, update the activity log.
+  - [x] Add-Commit-Push the changes to your repository
+  - [x] Ask someone to review your plan.
++ Do
+  - [x] Create a spreadsheet with TableN and export it to csv
+  - [x] Extract points from FigureM and export it to csv
+  - [x] Transcribe or copy the method section
+  - [x] Insert references to bib entries
+  - [ ] reformat equations and mathematical symbols as [LaTex](https://en.wikibooks.org/wiki/LaTeX/Mathematics)
+  - [ ] reformat text using [Markdown](https://www.markdownguide.org/cheat-sheet/)
+  - [x] Create a bib file with the citations from the methods section
+  - [x] Push to your local fork and get a second transcription pushed to your local fork by someone else on the project
++ Measure
+  - [x] cross check with second transcriber for tables and methods, and resolve any differences
+  - [ ] compile or render this ReadMe
+  - [ ] push to your local fork and create a pull request to the main branch of the primary repository
+  - [ ] address any revisions in your pull request review
+  - [ ] celebrate!
+
+## Figure 2
+
+Figure 2 was modified by removing the intermediate tick marks and slightly altering the legend format. 
+
+```{r}
+#| label: figure2Check
+
+
+plot.df <- read_csv(file = figure2.file,
+         skip = 1,
+         col_types = cols(.default = col_character())) |>
+  mutate(across(c(`Time (days)`, `Percent water holding capacity`,
+                  `SEM high value`, `SEM low value`),
+                as.numeric),
+         `Precipitation frequency` = factor(`Precipitation frequency`,
+                                            levels = unique(`Precipitation frequency`))) |>
+  arrange(`Precipitation frequency`, `Time (days)`, `Percent water holding capacity`)
+
+ggplot(data = plot.df, 
+       mapping = aes(x = `Time (days)`, y = as.numeric(`Percent water holding capacity`),
+                     shape = `Precipitation frequency`,
+                     fill = `Precipitation frequency`)) +
+  
+  geom_path(linetype = 'dashed') +
+  geom_point(size = 2.5) +
+  geom_errorbar(aes(ymin = `SEM low value`,
+                    ymax = `SEM high value`),
+                width = 0.2) +
+
+  scale_shape_manual(values = c(21, 22, 24)) +
+  scale_fill_manual(values = c('black','grey60','white')) +
+  scale_x_continuous(breaks = seq(0,24, by = 12)) +
+  scale_y_continuous(limits = c(10,65)) +
+  theme_bw() +
+  theme(legend.position = 'inside',
+        legend.position.inside = c(0.01, 0.02),
+        legend.justification = c(0,0)) +
+  
+  labs(y = 'Percent water holding capacity',
+       caption = read_csv(file = figure2.file,
+                          
+                           n_max = 1, #only read the first line
+                           col_names = 'caption', #call it the caption
+                           #read everything as a character
+                           col_types = cols(.default = col_character()),
+                           show_col_types = FALSE #do not return messages
+                           )$caption  |>
+         stringr::str_wrap(width = 100)
+  )
+```
+
+Cross check for the figure above. 
+Looking for `character(0)` outputs here to show that the two transcripts match exactly.
+
+```{r}
+#| label: compareFigure2
+
+# You will want to repeat the line below to cross check each csv and md file in the
+#... data rescue. Having no lines flagged by this command will ensure that each character matches exactly.
+
+print('Differing lines in primary file:')
+sprintf('>%s', setdiff(read_lines('Smith2010_Figure2.csv'),
+        read_lines('temp/Smith2010_Figure2_SRS.csv')))
+
+print('Differing lines in secondary file:')
+sprintf('<%s',setdiff(read_lines('temp/Smith2010_Figure2_SRS.csv'),
+        read_lines('Smith2010_Figure2.csv')))
+
+
+```
+
+## Figure 3
+
+Figure 3 was modified by removing the additional tick marks between the y-values. In the original figure the key is in the top left corner of the figure, and the bar pairs are touching.
+
+```{r}
+#| label: figure3Check
+
+
+plot.df <- read_csv(file = figure3.file,
+         skip = 1,
+         
+         col_types = cols(.default = col_character())) |>
+  mutate(`Precipitation frequency` = factor(`Precipitation frequency`,
+                                            levels = c("Low", "Intermediate", "High")),
+         across(c(`Soil microbial biomass (μg C g$^{-1}$ dry soil)`,
+                  `SEM upper value`, `SEM lower value`),
+                as.numeric)) 
+         
+ggplot(data = plot.df, 
+       mapping = aes(x = `Precipitation frequency`, y = `Soil microbial biomass (μg C g$^{-1}$ dry soil)`, fill = `Soil type`)) +
+  geom_col(position = position_dodge(0.8), width = 0.7, colour = "black") +
+  geom_errorbar(aes(ymin = `SEM lower value`,
+                    ymax = `SEM upper value`),
+                position = position_dodge(0.8), width = 0.2) +
+  geom_text(aes(y = `SEM upper value` + 6, label = footnote),
+            position = position_dodge(0.8), size = 3) +
+  scale_fill_manual(values = c("white", "grey50")) +
+  scale_y_continuous(limits = c(0, 225), breaks = c(0, 75, 150, 225), expand = c(0,0)) +
+  labs(y = ("Soil microbial biomass (μg C g<sup>-1</sup> dry soil)"),
+       fill = NULL,
+       caption = read_csv(file = figure3.file,
+                           n_max = 1,
+                           col_names = 'caption',
+                           col_types = cols(.default = col_character()),
+                           show_col_types = FALSE)$caption |>
+         stringr::str_wrap(width = 100)
+  ) +
+  theme_classic() +
+  theme(axis.title.y = ggtext::element_markdown()) +
+  theme(plot.caption = element_text(hjust = 0))
+
+```
+
+Cross check for the figure above. 
+Looking for `character(0)` outputs here to show that the two transcripts match exactly.
+
+```{r}
+#| label: compareFigure3
+
+# You will want to repeat the line below to cross check each csv and md file in the
+#... data rescue. Having no lines flagged by this command will ensure that each character matches exactly.
+
+print('Differing lines in primary file:')
+sprintf('>%s', setdiff(read_lines('Smith2010_Figure3.csv'),
+        read_lines('temp/Smith2010_Figure3_SRS.csv')))
+
+print('Differing lines in secondary file:')
+sprintf('<%s',setdiff(read_lines('temp/Smith2010_Figure3_SRS.csv'),
+        read_lines('Smith2010_Figure3.csv')))
+
+
+```
+## Figure 4
+
+Figure 4 was not modified.
+
+```{r}
+#| label: figure4Check
+
+
+plot.df <- read_csv(file = figure4.file,
+         skip = 1,
+         col_types = cols(.default = col_character())) |>
+  mutate(`UV-B Treatment` = factor(`UV-B Treatment`,
+                                   levels = c("No UV-B", "Ambient UV-B", "Elevated UV-B")),
+    across(c(`Precipitation frequency (days)`, `Decomposition rate (years$^{-1}$)`,
+             `SEM upper value`, `SEM lower value`),
+                as.numeric))
+         
+ggplot(data = plot.df, 
+       mapping = aes(x = `Precipitation frequency (days)`, 
+                     y = `Decomposition rate (years$^{-1}$)`,
+                     color = `UV-B Treatment`,
+                     shape = `UV-B Treatment`,
+                     group = `UV-B Treatment`)) +
+  geom_line() +
+  geom_point(size = 3) +
+  geom_errorbar(aes(ymin = `SEM lower value`,
+                    ymax = `SEM upper value`),
+                width = 0.8) +
+  scale_color_manual(values = c("grey60", "grey50", "black")) +
+  scale_shape_manual(values = c(1, 15, 17)) +
+  scale_x_continuous(breaks = c(4, 12, 24)) +
+  scale_y_continuous(limits = c(-0.05, 0.35), breaks = seq(0, 0.35, 0.05)) +
+  labs(y = ("Decomposition rate (year<sup>-1</sup>)"),
+       color = NULL, shape = NULL,
+       caption = read_csv(file = figure4.file,
+                           n_max = 1,
+                           col_names = 'caption',
+                           col_types = cols(.default = col_character()),
+                           show_col_types = FALSE)$caption |>
+         stringr::str_wrap(width = 100)
+  ) +
+  theme_classic() +
+  theme(axis.title.y = ggtext::element_markdown(),
+        plot.caption = element_text(hjust = 0),
+        legend.position = "inside",
+        legend.position.inside = c(0.8, 0.85))
+
+```
+
+Cross check for the figure above. 
+Looking for `character(0)` outputs here to show that the two transcripts match exactly.
+
+```{r}
+#| label: compareFigure4
+
+# You will want to repeat the line below to cross check each csv and md file in the
+#... data rescue. Having no lines flagged by this command will ensure that each character matches exactly.
+
+print('Differing lines in primary file:')
+sprintf('>%s', setdiff(read_lines('Smith2010_Figure4.csv'),
+        read_lines('temp/Smith2010_Figure4_SRS.csv')))
+
+print('Differing lines in secondary file:')
+sprintf('<%s',setdiff(read_lines('temp/Smith2010_Figure4_SRS.csv'),
+        read_lines('Smith2010_Figure4.csv')))
+
+
+```
+
+## Figure 5
+
+Figure 5 was modified by removing the tick marks between y-axis values. 
+
+```{r}
+#| label: figure5Check
+
+
+plot.df <- read_csv(file = figure5.file,
+         skip = 1,
+         col_types = cols(.default = col_character())) |>
+  mutate(`Precipitation frequency` = factor(`Precipitation frequency`,
+                                            levels = c("Low", "Intermediate", "High")),
+         `UV-B treatment` = factor(`UV-B treatment`,
+                                   levels = c("No UV-B", "Ambient UV-B", "Elevated UV-B")),
+    across(c(`Percent organic matter remaining`, `SEM high value`, `SEM low value`),
+                as.numeric))
+         
+ggplot(data = plot.df, 
+       mapping = aes(x = `Precipitation frequency`,
+                     y = `Percent organic matter remaining`,
+                     fill = `UV-B treatment`)) +
+  geom_col(position = position_dodge(0.9), width = 0.9, colour = "black") +
+  geom_errorbar(aes(ymin = `SEM low value`, ymax = `SEM high value`),
+                position = position_dodge(0.9), width = 0.3) +
+  geom_text(aes(y = `SEM high value` + 0.6, label = footnotes),
+            position = position_dodge(0.9), size = 3) +
+  facet_wrap(~ `graph label`, nrow = 1) +
+  scale_fill_manual(values = c("white", "grey80", "grey60")) +
+  scale_y_continuous(breaks = seq(75, 95, 5)) +
+  coord_cartesian(ylim = c(75,96)) +
+  labs(fille = NULL,
+       caption = read_csv(file = figure5.file,
+                           n_max = 1,
+                           col_names = 'caption',
+                           col_types = cols(.default = col_character()),
+                           show_col_types = FALSE
+                           )$caption |>
+         stringr::str_wrap(width = 125)) +
+  theme_classic() +
+  theme(strip.background = element_blank(),
+        strip.text = element_text(hjust = 0, size = 12),
+        panel.border = element_rect(colour = "black", fill = NA),
+        plot.caption = element_text(hjust = 0),
+        legend.position = "inside",
+        legend.position.inside = c(0.93, 0.88)
+  )
+```
+
+Cross check for the figure above. 
+Looking for `character(0)` outputs here to show that the two transcripts match exactly.
+
+```{r}
+#| label: compareFigure5
+
+# You will want to repeat the line below to cross check each csv and md file in the
+#... data rescue. Having no lines flagged by this command will ensure that each character matches exactly.
+
+print('Differing lines in primary file:')
+sprintf('>%s', setdiff(read_lines('Smith2010_Figure5.csv'),
+        read_lines('temp/Smith2010_Figure5_SRS.csv')))
+
+print('Differing lines in secondary file:')
+sprintf('<%s',setdiff(read_lines('temp/Smith2010_Figure5_SRS.csv'),
+        read_lines('Smith2010_Figure5.csv')))
+
+
+```
+## Figure 6
+
+Figure 6 was not modified
+
+```{r}
+#| label: figure6Check
+
+plot.df <- read_csv(file = figure6.file,
+         skip = 1,
+         col_types = cols(.default = col_character())) |>
+  mutate(`Precipitation frequency` = factor(`Precipitation frequency`,
+                                            levels = c("Low", "Intermediate", "High")),
+         `UV-B Treatment` = factor(`UV-B Treatment`,
+                                   levels = c("No UV-B", "Ambient UV-B", "Elevated UV-B")),
+    across(c(`Percent nitrogen remaining`, `SEM high value`, `SEM low value`),
+                as.numeric))
+         
+ggplot(data = plot.df, 
+       mapping = aes(x = `Precipitation frequency`,
+                     y = `Percent nitrogen remaining`,
+                     fill = `UV-B Treatment`)) +
+  geom_col(position = position_dodge(0.9), width = 0.9, colour = "black") +
+  geom_errorbar(aes(ymin = `SEM low value`, ymax = `SEM high value`),
+                position = position_dodge(0.9), width = 0.3) +
+  geom_text(aes(y = `SEM high value` + 2, label = gsub(", ", ",",footnotes)),
+            position = position_dodge(0.9), size = 3) +
+  facet_wrap(~ `graph label`, nrow = 1) +
+  scale_fill_manual(values = c("white", "grey80", "grey60")) +
+  scale_y_continuous(breaks = seq(80, 140, 20)) +
+  coord_cartesian(ylim = c(80,150)) +
+  labs(fille = NULL,
+       caption = read_csv(file = figure6.file,
+                           n_max = 1,
+                           col_names = 'caption',
+                           col_types = cols(.default = col_character()),
+                           show_col_types = FALSE
+                           )$caption |>
+         stringr::str_wrap(width = 125)) +
+  theme_classic() +
+  theme(strip.background = element_blank(),
+        strip.text = element_text(hjust = 0, size = 12),
+        panel.border = element_rect(colour = "black", fill = NA),
+        plot.caption = element_text(hjust = 0),
+        legend.position = "inside",
+        legend.position.inside = c(0.10, 0.8),
+        legend.key.size = unit(0.4, "cm"),
+        legend.text = element_text(size = 8),
+        legend.spacing.y = unit(0, "cm"),
+        legend.margin = margin(2, 2, 2, 2),
+        legend.background = element_blank()
+  )
+```
+
+Cross check for the figure above. 
+Looking for `character(0)` outputs here to show that the two transcripts match exactly.
+
+```{r}
+#| label: compareFigure6
+
+# You will want to repeat the line below to cross check each csv and md file in the
+#... data rescue. Having no lines flagged by this command will ensure that each character matches exactly.
+
+print('Differing lines in primary file:')
+sprintf('>%s', setdiff(read_lines('Smith2010_Figure6.csv'),
+        read_lines('temp/Smith2010_Figure6_SRS.csv')))
+
+print('Differing lines in secondary file:')
+sprintf('<%s',setdiff(read_lines('temp/Smith2010_Figure6_SRS.csv'),
+        read_lines('Smith2010_Figure6.csv')))
+
+
+```
+
+## Methods
+
+Cross check for methods section. 
+Looking for `character(0)` outputs here to show that the two transcripts match exactly.
+
+```{r}
+#| label: compareMethods
+
+# You will want to repeat the line below to cross check each csv and md file in the
+#... data rescue. Having no lines flagged by this command will ensure that each character matches exactly.
+
+print('Differing lines in primary file:')
+sprintf('>%s', setdiff(read_lines('Smith2010_Methods.md'),
+        read_lines('temp/Smith2010_Methods_SRS.md')))
+
+print('Differing lines in secondary file:')
+sprintf('>%s', setdiff(read_lines('temp/Smith2010_Methods_SRS.md'),
+        read_lines('Smith2010_Methods.md')))
+
+```
+
+### Methods  - Text
+
+The final text transcription from the Methods section is rendered below.
+
+```{r}
+#| label: readMethods
+#| output: asis
+
+# This revised section will append two ### to any existing headers here so that it renders nicely with the other headers in the document.
+
+methodsLines <- readLines(methods.file) |>
+  str_replace_all(pattern = '^#', replacement = '####')
+
+cat(paste0(methodsLines, collapse = '\n'))
+
+```
+
+<!----
+## Citation notes from Methods
+
+Below are the citation notes from the methods section.
+This generally doesn't read well in the final report so commenting it out here but it is very useful for tracking citations when you are doing the transcriptions.
+Some citations are missing, those are noted here and how best guess were generated.
+Think of this as a lab notebook documenting how you found each citation.
+
+- [ ] short citation
+  + copy from bib
+  + manually entered or direct export
+---->
+
+# Level 0 Data rescue
+
+This level 0 data read parses the transcribed files with minimal cleaning or transformations.
+
+```{r}
+#| label: readLevel0
+#This chunk has two purposes. 
+#...1) Check the formatting by reading in everything 
+#...2) Create a list of everything to process later in level 1
+
+data.lvl0.ls <- list(
+  #Read in a list of all the bib files
+  citation = list(
+    #Citation for the article transcriptions are pulled from
+    primary = read.bib(file = primaryCitation.file), 
+    #Citations for all referenced articles
+    methods = read.bib(file = methodsCitation.file)
+  ),
+  #Read in the text transcription of the article's methods section
+  method = read_lines(file = methods.file),
+  #Read in the results as tables or figure transcriptions. This includes
+  #...the caption as well as the tables themselves
+  data = list(
+    Figure2 = list(
+      caption = read_csv(file = figure2.file,
+                         col_types = cols(.default = col_character()),
+                         n_max = 1, col_names = FALSE)$X1[1],
+      primary = read_csv(file = figure2.file,
+                         col_types = cols(.default = col_character()),
+                         skip = 1)
+    ), #End 'figure2' element
+    
+    Figure3 = list(
+      caption = read_csv(file = figure3.file,
+                         col_types = cols(.default = col_character()),
+                         n_max = 1, col_names = FALSE)$X1[1],
+      primary = read_csv(file = figure3.file,
+                         col_types = cols(.default = col_character()),
+                         skip = 1)
+    ), #End 'figure3' element
+    Figure4 = list(
+      caption = read_csv(file = figure4.file,
+                         col_types = cols(.default = col_character()),
+                         n_max = 1, col_names = FALSE)$X1[1],
+      primary = read_csv(file = figure4.file,
+                         col_types = cols(.default = col_character()),
+                         skip = 1)
+    ), #End 'figure4' element
+ Figure5 = list(
+      caption = read_csv(file = figure5.file,
+                         col_types = cols(.default = col_character()),
+                         n_max = 1, col_names = FALSE)$X1[1],
+      primary = read_csv(file = figure5.file,
+                         col_types = cols(.default = col_character()),
+                         skip = 1)
+    ), #end 'figure5' element
+ Figure6 = list(
+      caption = read_csv(file = figure6.file,
+                         col_types = cols(.default = col_character()),
+                         n_max = 1, col_names = FALSE)$X1[1],
+      primary = read_csv(file = figure6.file,
+                         col_types = cols(.default = col_character()),
+                         skip = 1)
+   ) # End 'figure6' element
+  ) # End 'data element
+)
+
+```
+
+The code is also in `readsource.file` and returned with the `dataLevel = 'level0'` argument.
+Below verifies that the data from the function matches what is coded above.
+
+```{r}
+#| label: checkReadFunction_lvl0
+
+if(file.exists(readsource.file)){
+  datafunction.lvl0.ls <- readSmith2010(dataDir = '.',
+                                         dataLevel = 'level0')
+  
+  if(isTRUE(all.equal(datafunction.lvl0.ls, data.lvl0.ls))){
+    print('Read function matches code here.')
+  }else{
+    print('There is a mismatch in the data objects between the code here and the read function.')
+  }
+}else{
+  print('The read function does not exist.')
+}
+```
+
+# Level 1 data - CURATION PROJECT
+
+This data is identified as a data source for the ...
+Broad classes of information that we are looking for include:
+
+<!--- Include description of where the data is located in the source.--->
+- Location: 
+- Soil carbon stock: 
+- Soil type: 
+- Land use: 
+
+Information from the methods and other sections are pulled into tables with line by line source citations.
+This information can be values, units, methods, or other useful notes and is manually extracted from the transcriptions loaded into the level 0 data above.
+
+The final format of the data frame here will include the following 
+
+  + grouping ids
+  + `of_variable`
+  + `is_type`
+  + `with_entry`
+  + `from_source`
+
+The `of_variable` being used here are:
+
+ + citation
+ 
+ <!--- include other variables being used, this should match vocabulary in the SoilDRaHVocabulary resources --->
+
+```{r}
+#| label: createLvl1
+#| eval: false
+
+#### Method-section only data ####
+#Create a table for the data in the method-section that is not directly 
+#...associated with any table. Often this is study level information.
+
+studyMeta <- tribble(~of_variable, ~is_type, ~with_entry, ~from_source,
+                   'region', 'value', 'Honaunau Forest on the southwestern slopes of Mauna Loa, island of Hawaii', paste('Method ln5:', paste(data.lvl0.ls$method[5], collapse = ' ')))
+
+#### Table/Figure N ####
+# Process the primary data from Table/Figure M by maintaining data groups and 
+#...standardizing the variable name so that we can link this to the study 
+#...metadata and data in the other tables when needed. Link in the methods 
+#...and other information from the method-section as needed.
+
+Table1Primary <- data.lvl0.ls$data$Table1$primary |>
+  #Add a row id preserving row grouping -- not unique
+  mutate(row_id = paste0('R', 1:n())) |>
+  #Transform the table to long data by row group and column names.
+  #...This allows us to then create the cross links between the tables.
+  pivot_longer(cols = -row_id,
+               names_to = 'column_name', values_to = 'with_entry',
+               values_drop_na = TRUE) |> #drop missing values
+  #Link the variable names to the column names using a switch statement
+  mutate(of_variable = case_when(
+           #Soil PH is given as an example below
+           column_name == 'SOC' ~ 'soil_organic_carbon')) |>
+  #Flag the source of this data as Table 1, this table is merged later with
+  #...other data so this keeps track of where the data came from
+  mutate(from_source = 'Table 1')
+
+## Create the metadata for table one from the header information and cited methods
+Table1Meta <- Table1Primary |>
+  select(column_name, of_variable) |>
+  unique() |>
+  #Grab everything between the parentheses as units and attribute the source as the column names.
+  mutate(unit = str_extract(column_name, pattern = '(?<=\\().*(?=\\))'),
+         from_source = 'Table 1 column names.') |>
+  #If there aren't units then drop the row
+  filter(!is.na(unit)) |>
+  #Don't keep the column name now that you have the units, cross link via the variable
+  select(-column_name) |>
+  #Stack into the table the methods for each variable that we can find
+  bind_rows(
+  tribble(~of_variable, ~method, ~from_source,
+            'soil_organic_carbon', paste0(data.lvl0.ls$method[72:73], collapse = ' '), 'Methods ln72-73') ) |>
+  #Stack onto the tables the controlled vocabulary used
+  bind_rows(
+    tribble(~of_variable, ~control_vocabulary, ~from_source,
+            'soil_class', 'Histosol:USDA classification for histosol soil type|Andisols:USDA classification for andisol soil type', 'expert informed')
+  ) |>
+  # Push the dimensions of the variable into a single column. Making this a long table.
+  pivot_longer(cols = c(unit, method, control_vocabulary),
+               names_to = 'is_type',
+               values_drop_na = TRUE,
+               values_to = 'with_entry')
+
+#### Create level 1 #####
+## Pull everything together into by stacking the meta and primary data tables
+data.lvl1.ls <- list(
+  meta = bind_rows(studyMeta, Table1Meta),
+  primary = bind_rows(Table1Primary)|>
+    arrange(row_id, column_name,
+            of_variable, is_type, with_entry, from_source)
+  )
+
+```
+
+
+## Check function match
+
+Check for an exact match with the read function.
+
+```{r}
+#| label: checkReadFunction_lvl1
+
+if(file.exists(readsource.file)){
+  datafunction.lvl1.ls <- readSmith2010(dataDir = '.',
+                                         dataLevel = 'level1')
+  
+  if(isTRUE(all.equal(datafunction.lvl0.ls, data.lvl0.ls))){
+    print('Read function output matches ReadMe code for level 1.')
+  }else{
+    print('There is a mismatch in the level 1 data objects between the code here and the read function.')
+  }
+}else{
+  print('The read function does not exist.')
+}
+
+```
+
+
+# References
+
+<!---- This space will be filled with the citations when rendered. Leave this blank. ---->
+

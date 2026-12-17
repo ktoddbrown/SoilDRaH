@@ -1,0 +1,8 @@
+"Fig. 3 Soil microbial biomass as a function of precipitation frequency observed over the course of the litter decomposition experiment. Total microbial biomass was estimated according to the methodology described in @Anderson1978. Letters indicate significant pair-wise differences (Tukey's HSD; *F* = 34.8, *P* < 0.0001). Error bars, ± SEM.",,,,,
+Soil microbial biomass (μg C g$^{-1}$ dry soil),Precipitation frequency,SEM upper value,SEM lower value,Soil type,footnote
+138.78,Low,147.09,130.73,Control soil,B
+99.21,Low,108.44,89.87,Reduced-microbial soil,C
+151.89,Intermediate,159.65,144.13,Control soil,B
+88.87,Intermediate,100.07,78.14,Reduced-microbial soil,C
+179.71,High,186.23,173.25,Control soil,A
+76.07,High,83.33,68.92,Reduced-microbial soil,C
