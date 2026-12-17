@@ -119,6 +119,12 @@ timelog:
       duration: PT60M
 
   - activity:
+      description: adding in figure2
+      who: SavaScott
+      start: 2026-09-04
+      duration: PT65M
+
+  - activity:
       description: csv and cross-check of figure3
       who: JennavieveK
       start: 2026-11-16
