@@ -26,7 +26,7 @@
 readBinkley1999 <- function(dataDir,
                             dataLevel = c('level0', 'level1')[1],
                             verbose = TRUE){
- # dataDir <- '01_DataRescue/Austin2010'
+ # dataDir <- '01_DataRescue/Binkley1999'
  # dataLevel <- 'level0'
  # verbose <- TRUE
   
@@ -95,7 +95,7 @@ readBinkley1999 <- function(dataDir,
                        'depth', 'unit', 'cm', 'Table 1 column name',
                        'depth', 'method', paste0(data.lvl0.ls$method[c(19:20,23:24)], collapse = ' '), 'Methods ln 19-20;23-24',
                        #land use information
-                       'initial_planting', 'value', '1994', paste('Method ln11:', data.lvl0.ls$method[11]),
+                       'planting', 'period', '1994/', paste('Method ln11:', data.lvl0.ls$method[11]),
                        'observation_time', 'value', '1997', paste('Method ln23:', data.lvl0.ls$method[23]),
                        'stand_age', 'unit', 'month', 'Table 1 column name',
                        'stand_age', 'method', 'Six month seedlings planted late April/early May', paste('Method ln11:', data.lvl0.ls$method[11]),

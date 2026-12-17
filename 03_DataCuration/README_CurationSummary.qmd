@@ -1,0 +1,92 @@
+---
+title: "Semantics of cutations"
+format:
+  html:
+    toc: true
+    code-fold: true
+date: last-modified
+date-format: YYYY-MMMM
+authors: #author scheme from https://quarto.org/docs/journals/authors.html
+  #remove ktoddbrown if they did not work on the rescue directly
+  - id: ktoddbrown #use the github name as an id
+    name:
+      given: Katherine
+      family: Todd-Brown
+    orcid: 0000-0002-3109-8130
+    affiliation:
+      - ref: uf-ees
+affiliations:
+  - id: uf-ees
+    name: University of Florida
+    department: Environmental Engineering Sciences
+    city: Gainesville
+    state: Florida
+    country: USA
+    address: "365 Weil Hall \nP.O. Box 116580"
+    postal-code: 32611
+    url: https://essie.ufl.edu/ees/
+timelog:
+  - activity:
+      description: Add analysis of vocabularys
+      who: ktoddbrown
+      start: 2027-11-28
+      duration: P3H
+---
+
+```{r}
+#| lable: setup
+
+library(tidyverse)
+
+variable_type.filenames <- list(DeAD = 'DeAD/vocabulary_draft.csv',
+                                HiCSC = 'HiCSC/vocabulary_draft.csv',
+                                ISCN = 'ISCN2025/proposedSemantics.csv')
+```
+
+
+# Files and folders
+
+This includes a list of the files and folders with a once sentence purpose discription to help a contributor navigate files.
+
++ README.qmd - This is the primary landing file for the directory, you are here!
++ _CurationTemplate - This folder contains a template for new projects
+  + ProjectYYYY.qmd - The primary organizing document for new projects including the status of each proposed data source and whom to contact as project lead.
+  + ProjectYYYY.bib - A bib file primarily containing references to data sources but could also contain background citations.
+* _DeAD_ - This folder contains the Decompostion Across Drylands curation project.
+* _HiCSC_ - This folder contains the Hawai'i Climate Smart Commodities curation project.
+* _ISCN2025_ - This folder contians the International Soil Carbon Network 2025 curation project.
+
+# Vocabulary
+
+```{r}
+temp <- read_csv(variable_type.filenames$DeAD, show_col_types = FALSE) |>
+  bind_rows(read_csv(variable_type.filenames$HiCSC, show_col_types = FALSE)) |>
+  bind_rows( read_csv(variable_type.filenames$ISCN, show_col_types = FALSE) |> 
+               #TODO remove table from the semantic file here, removed without duplicate
+               select(-table) |> unique()) |>
+  reframe(studies = paste(study_id, collapse = ', '),
+          .by = c(of_variable, is_type))
+```
+
+# Methods
+
+```{r}
+source('../02_DataHarmonization/readAres2001.R')
+source('../02_DataHarmonization/readBinkley1999.R')
+carbon_methods <- readAres2001(dataDir = '../01_DataRescue/Ares2001',
+                     dataLevel = 'level1')$primary_meta |> 
+  filter(is_type == 'method', str_detect(of_variable, 'carbon')) |>
+  mutate(study = 'Ares2001') |>
+  select(study, of_variable, from_source, with_entry)
+temp <- readBinkley1999(dataDir = '../01_DataRescue/Binkley1999',
+                       dataLevel = 'level1')$study |> 
+  filter(is_type == 'method', str_detect(of_variable, 'carbon')) |>
+  mutate(study = 'Binkley1999') |>
+  select(study, of_variable, from_source, with_entry)
+```
+
+# Session Information
+
+```{r}
+sessionInfo()
+```
