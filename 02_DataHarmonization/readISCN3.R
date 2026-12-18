@@ -415,10 +415,12 @@ readISCN3 <- function(dataDir, dataLevel = c('level0', 'level1')[1],
   ####Primary processing for level 1 ####
 
   #Layer depth
-  depth.df <- layer.df  |>
-    select(layer_id, from_source,
-           upper = `layer_top (cm)`, lower = `layer_bot (cm)`,
-           zero_ref = `profile_zero_ref (profile_zero_ref)`) |> #72 503 obs
+  depth.df <- layer.df |>
+  select(dataset_name = dataset_name_sub,
+         site_name, profile_name, layer_name,
+         layer_id, row_id, from_source,
+         upper = `layer_top (cm)`, lower = `layer_bot (cm)`,
+         zero_ref = `profile_zero_ref (profile_zero_ref)`) |> #72 503
     filter(!is.na(upper + lower)) |> #59 895 obs
     mutate(of_variable = 'depth_interval',
            unit = 'cm',

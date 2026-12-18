@@ -667,9 +667,11 @@ Most of the layer identifiers for upper and lower bounds were dealt with in the 
 ```{r}
 #| label: ISCN3_depth
 depth.df <- layer.df  |>
-  select(layer_id, from_source,
+  select(dataset_name = dataset_name_sub,
+         site_name, profile_name, layer_name,
+         layer_id, row_id, from_source,
          upper = `layer_top (cm)`, lower = `layer_bot (cm)`,
-         zero_ref = `profile_zero_ref (profile_zero_ref)`) |> #72 503 obs
+         zero_ref = `profile_zero_ref (profile_zero_ref)`) |> #72 503
   filter(!is.na(upper + lower)) |> #59 895 obs
   mutate(of_variable = 'depth_interval',
          unit = 'cm',
